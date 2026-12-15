@@ -148,11 +148,18 @@ function uonia_run_cli($argv)
     $end = '';
     $asJson = false;
 
-    foreach (array_slice($argv, 1) as $arg) {
+    $args = array_slice($argv, 1);
+    $n = count($args);
+    for ($i = 0; $i < $n; $i++) {
+        $arg = $args[$i];
         if (strpos($arg, '--start=') === 0) {
             $start = substr($arg, 8);
+        } elseif ($arg === '--start' && $i + 1 < $n) {
+            $start = $args[++$i];
         } elseif (strpos($arg, '--end=') === 0) {
             $end = substr($arg, 6);
+        } elseif ($arg === '--end' && $i + 1 < $n) {
+            $end = $args[++$i];
         } elseif ($arg === '--json') {
             $asJson = true;
         }
@@ -226,7 +233,7 @@ function uonia_run_web()
 }
 
 // Run CLI or Web handler only when invoked directly (safe to require_once as a library).
-if (php_sapi_name() === 'cli' && isset($argv) && realpath($argv[0]) === realpath(__FILE__)) {
+if (php_sapi_name() === 'cli' && isset($argv) && isset($argv[0]) && realpath($argv[0]) === realpath(__FILE__)) {
     exit(uonia_run_cli($argv));
 } elseif (isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === realpath(__FILE__)) {
     uonia_run_web();
